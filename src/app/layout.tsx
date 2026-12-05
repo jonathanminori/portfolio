@@ -2,15 +2,13 @@ import type { Metadata } from 'next'
 
 import './globals.css'
 import Header from './header'
-import Testimonials from '@/components/testimonials'
-import { EmblaOptionsType } from 'embla-carousel'
 import { Analytics } from '@vercel/analytics/react'
 
 export const metadata: Metadata = {
   title: 'Jonathan Minori',
   description: 'Design Director based in Portland, Oregon',
   generator: 'Next.js',
-  applicationName: 'Portfolio 2024',
+  applicationName: 'Portfolio',
   referrer: 'origin-when-cross-origin',
   keywords: [
     'designer',
@@ -22,7 +20,7 @@ export const metadata: Metadata = {
   ],
   creator: 'Jonathan Minori',
   icons: {
-    icon: 'img/favicon.svg'
+    icon: '/img/favicon.svg'
   },
   twitter: {
     card: 'summary_large_image',
@@ -61,8 +59,6 @@ export const metadata: Metadata = {
   }
 }
 
-// const testimonial_options: EmblaOptionsType = { align: 'start', loop: true }
-
 export default function Home({
   children
 }: Readonly<{
@@ -71,7 +67,6 @@ export default function Home({
   return (
     <html lang='en'>
       <body>
-        {/* <Testimonials options={testimonial_options} /> */}
         <Analytics />
         <Header />
         {children}

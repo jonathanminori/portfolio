@@ -44,9 +44,18 @@
   font-weight: 700;
 }
 
-body,
 html {
-  @apply relative bg-white antialiased selection:bg-[#EDEFFF] dark:bg-neutral-950 dark:selection:bg-[#1E3D22];
+  @apply relative bg-white antialiased selection:bg-[#EDEFFF];
+  color-scheme: light;
+}
+
+html.dark {
+  @apply bg-neutral-950 selection:bg-[#1E3D22];
+  color-scheme: dark;
+}
+
+body {
+  @apply relative min-h-screen bg-white antialiased selection:bg-[#EDEFFF] dark:bg-neutral-950 dark:selection:bg-[#1E3D22];
 }
 
 .container {

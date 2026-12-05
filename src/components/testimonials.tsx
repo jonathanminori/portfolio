@@ -8,6 +8,7 @@ import useEmblaCarousel from 'embla-carousel-react'
 
 type PropType = {
   options?: EmblaOptionsType
+  inline?: boolean
 }
 
 interface TestimonialDataItem {
@@ -37,7 +38,7 @@ const testimonial_data: TestimonialDataItem[] = [
 ]
 
 const Testimonials: React.FC<PropType> = props => {
-  const { options } = props
+  const { options, inline = false } = props
   const [emblaRef, emblaApi] = useEmblaCarousel(options, [Autoplay()])
 
   const onNavButtonClick = useCallback((emblaApi: EmblaCarouselType) => {
@@ -58,14 +59,22 @@ const Testimonials: React.FC<PropType> = props => {
   )
 
   return (
-    <section className='fixed left-0 top-0 z-30 flex h-full w-full items-center justify-center bg-neutral-100'>
-      <div className='embla sm:w-168'>
+    <section
+      className={
+        inline
+          ? 'w-full'
+          : 'fixed left-0 top-0 z-30 flex h-full w-full items-center justify-center bg-neutral-100 dark:bg-neutral-950'
+      }
+    >
+      <div className={inline ? 'embla !mt-0 w-full' : 'embla sm:w-168'}>
         <div className='embla__viewport' ref={emblaRef}>
           <div className='embla__container'>
             {testimonial_data.map((item, index) => (
               <div className='embla__slide' key={index}>
-                <p className='font-semibold'>&quot;{item.quote}&quot;</p>
-                <p className='text-base font-medium leading-snug opacity-80'>
+                <p className='font-semibold text-neutral-950 dark:text-neutral-200'>
+                  &quot;{item.quote}&quot;
+                </p>
+                <p className='text-base font-medium leading-snug text-neutral-950 opacity-80 dark:text-neutral-200'>
                   {item.name}
                   <br />
                   <span className='text-sm font-normal'>{item.position}</span>

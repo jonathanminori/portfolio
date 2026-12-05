@@ -39,9 +39,21 @@ export const useDotButton = (
   useEffect(() => {
     if (!emblaApi) return
 
-    onInit(emblaApi)
-    onSelect(emblaApi)
+    const sync = () => {
+      onInit(emblaApi)
+      onSelect(emblaApi)
+    }
+
+    const frame = requestAnimationFrame(sync)
     emblaApi.on('reInit', onInit).on('reInit', onSelect).on('select', onSelect)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      emblaApi
+        .off('reInit', onInit)
+        .off('reInit', onSelect)
+        .off('select', onSelect)
+    }
   }, [emblaApi, onInit, onSelect])
 
   return {

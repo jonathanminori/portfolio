@@ -49,7 +49,10 @@ const Sticky: React.FC<Props> = ({ children }) => {
     }
   }, [])
 
-  return React.cloneElement(children as React.ReactElement, { ref: magnetic })
+  return React.cloneElement(
+    children as React.ReactElement<{ ref?: React.Ref<HTMLDivElement> }>,
+    { ref: magnetic }
+  )
 }
 
 export default Sticky

@@ -22,7 +22,6 @@ const AnimatedText: React.FC<AnimatedTextProps> = ({
       type: 'words,chars'
     })
     const chars = splitTextInstance.chars
-    const words = splitTextInstance.words
 
     const endIndex = endChar !== undefined ? endChar : chars.length
 

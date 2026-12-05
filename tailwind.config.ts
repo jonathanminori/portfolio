@@ -1,5 +1,6 @@
 import type { Config } from 'tailwindcss'
-const defaultTheme = require('tailwindcss/defaultTheme')
+import defaultTheme from 'tailwindcss/defaultTheme'
+import typography from '@tailwindcss/typography'
 
 const config: Config = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -30,7 +31,8 @@ const config: Config = {
     }
   },
   plugins: [
-    require('@tailwindcss/typography'),
+    typography,
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('tailwindcss-inner-border')
   ]
 }

@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { TextPlugin } from 'gsap/TextPlugin'
-import Sticky from '@/components/sticky'
 
 gsap.registerPlugin(TextPlugin)
 
