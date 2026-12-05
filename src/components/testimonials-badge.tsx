@@ -1,35 +1,51 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
-import { TextPlugin } from 'gsap/TextPlugin'
 
-gsap.registerPlugin(TextPlugin)
+function backInOut(t: number, overshoot = 1): number {
+  const c2 = overshoot * 1.525
+  return t < 0.5
+    ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
+    : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2
+}
 
 export default function TestimonialsBadge() {
-  const badgeRef = useRef(null)
-  const labelRef = useRef(null)
+  const labelRef = useRef<SVGTextPathElement>(null)
+
   useEffect(() => {
-    const tl = gsap.timeline()
+    const el = labelRef.current
+    if (!el) return
 
-    tl.fromTo(
-      badgeRef.current,
-      { scale: 0 },
-      { scale: 1, delay: 1, duration: 1, ease: 'back.out(3)' }
-    )
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.setAttribute('startOffset', '12%')
+      return
+    }
 
-    tl.fromTo(
-      labelRef.current,
-      { attr: { startOffset: '100%' } },
-      { attr: { startOffset: '12%' }, duration: 2.5, ease: 'back.inOut(1)' },
-      '-=2'
-    )
+    const from = 100
+    const to = 12
+    const duration = 2500
+    let start: number | null = null
+    let rafId = 0
+
+    const tick = (now: number) => {
+      if (start === null) start = now
+      const progress = Math.min((now - start) / duration, 1)
+      const value = from + (to - from) * backInOut(progress, 1)
+      el.setAttribute('startOffset', `${value}%`)
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    el.setAttribute('startOffset', `${from}%`)
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
   }, [])
+
   return (
     <button
-      ref={badgeRef}
       data-speed='1.1'
-      className='absolute -bottom-24 right-16 aspect-square w-24 overflow-hidden rounded-full bg-[#2733C2] dark:bg-[#80D18B]'
+      className='badge-pop absolute -bottom-24 right-16 aspect-square w-24 overflow-hidden rounded-full bg-[#2733C2] dark:bg-[#80D18B]'
     >
       <svg
         width='132'
@@ -49,6 +65,7 @@ export default function TestimonialsBadge() {
             ref={labelRef}
             className='select-none text-[11px] font-semibold uppercase tracking-wider text-[#DDEBF2] dark:text-neutral-950'
             href='#t-path'
+            startOffset='12%'
           >
             Recent Work
           </textPath>

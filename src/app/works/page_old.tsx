@@ -1,8 +1,7 @@
 'use client'
 import Image from 'next/image'
 // import styles from './page.module.scss'
-import { MouseEvent, useRef } from 'react'
-import gsap from 'gsap'
+import { useRef } from 'react'
 import AnimatedText from '@/components/animatedtext'
 import {
   floating1,
@@ -16,9 +15,14 @@ import {
 } from '../data-works'
 
 export default function Works() {
-  const plane1 = useRef(null)
-  const plane2 = useRef(null)
-  const plane3 = useRef(null)
+  const plane1 = useRef<HTMLDivElement>(null)
+  const plane2 = useRef<HTMLDivElement>(null)
+  const plane3 = useRef<HTMLDivElement>(null)
+  const offsets = useRef([
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 }
+  ])
   let requestAnimationFrameId: number | null = null
   let xForce = 0
   let yForce = 0
@@ -41,11 +45,19 @@ export default function Works() {
   const animate = () => {
     xForce = lerp(xForce, 0, easing)
     yForce = lerp(yForce, 0, easing)
-    gsap.set(plane1.current, { x: `+=${xForce}`, y: `+=${yForce}` })
-    gsap.set(plane2.current, { x: `+=${xForce * 0.5}`, y: `+=${yForce * 0.5}` })
-    gsap.set(plane3.current, {
-      x: `+=${xForce * 0.25}`,
-      y: `+=${yForce * 0.25}`
+
+    const planes = [
+      { ref: plane1.current, scale: 1 },
+      { ref: plane2.current, scale: 0.5 },
+      { ref: plane3.current, scale: 0.25 }
+    ]
+
+    planes.forEach(({ ref, scale }, idx) => {
+      offsets.current[idx].x += xForce * scale
+      offsets.current[idx].y += yForce * scale
+      if (ref) {
+        ref.style.transform = `translate3d(${offsets.current[idx].x}px, ${offsets.current[idx].y}px, 0)`
+      }
     })
 
     if (Math.abs(xForce) < 0.01) xForce = 0

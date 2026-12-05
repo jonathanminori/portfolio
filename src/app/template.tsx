@@ -1,19 +1,25 @@
 'use client'
 
-import { useEffect } from 'react'
-import { animatePageIn } from '@/utils/animations'
+import { useEffect, useState } from 'react'
 
 export default function Template({ children }: { children: React.ReactNode }) {
+  const [revealed, setRevealed] = useState(false)
+
   useEffect(() => {
-    animatePageIn()
+    const fallback = window.setTimeout(() => setRevealed(true), 900)
+    return () => window.clearTimeout(fallback)
   }, [])
 
   return (
     <>
-      <div
-        id='transition-element'
-        className='fixed left-0 top-0 z-20 h-screen w-screen bg-neutral-100 dark:bg-neutral-900'
-      ></div>
+      {!revealed && (
+        <div
+          id='transition-element'
+          aria-hidden='true'
+          onAnimationEnd={() => setRevealed(true)}
+          className='page-transition pointer-events-none fixed inset-0 z-20 bg-neutral-100 dark:bg-neutral-900'
+        />
+      )}
       {children}
     </>
   )

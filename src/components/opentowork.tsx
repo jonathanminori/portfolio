@@ -1,37 +1,51 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
-import { TextPlugin } from 'gsap/TextPlugin'
 
-gsap.registerPlugin(TextPlugin)
+function backInOut(t: number, overshoot = 1): number {
+  const c2 = overshoot * 1.525
+  return t < 0.5
+    ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
+    : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2
+}
 
 export default function OpenToWork() {
-  const opentoworkRef = useRef(null)
-  const otwTextRef = useRef(null)
+  const otwTextRef = useRef<SVGTextPathElement>(null)
+
   useEffect(() => {
-    const tl = gsap.timeline()
+    const el = otwTextRef.current
+    if (!el) return
 
-    // Animate #opentowork element
-    tl.fromTo(
-      opentoworkRef.current,
-      { scale: 0 },
-      { scale: 1, delay: 1, duration: 1, ease: 'back.out(3)' }
-    )
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.setAttribute('startOffset', '20%')
+      return
+    }
 
-    // Animate #otw-text element
-    tl.fromTo(
-      otwTextRef.current,
-      { attr: { startOffset: '100%' } },
-      { attr: { startOffset: '20%' }, duration: 2.5, ease: 'back.inOut(1)' },
-      '-=2'
-    )
+    const from = 100
+    const to = 20
+    const duration = 2500
+    let start: number | null = null
+    let rafId = 0
+
+    const tick = (now: number) => {
+      if (start === null) start = now
+      const progress = Math.min((now - start) / duration, 1)
+      const value = from + (to - from) * backInOut(progress, 1)
+      el.setAttribute('startOffset', `${value}%`)
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    el.setAttribute('startOffset', `${from}%`)
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
   }, [])
+
   return (
     <a
-      ref={opentoworkRef}
       href='mailto:jonathan.minori@gmail.com'
-      className='absolute right-0 aspect-square w-24 overflow-hidden rounded-full bg-[#3E1EFF] dark:bg-neutral-200'
+      className='badge-pop absolute right-0 aspect-square w-24 overflow-hidden rounded-full bg-[#3E1EFF] dark:bg-neutral-200'
     >
       <svg
         width='132'
@@ -51,6 +65,7 @@ export default function OpenToWork() {
             ref={otwTextRef}
             className='select-none text-xs font-semibold uppercase tracking-tighter text-[#DDEBF2] dark:text-neutral-950'
             href='#otw-path'
+            startOffset='20%'
           >
             Open to Work
           </textPath>
